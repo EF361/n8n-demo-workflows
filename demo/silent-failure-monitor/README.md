@@ -32,6 +32,10 @@ Import `workflow.json`, then:
 
 The watched workflow must save its successful executions. It reads the latest 20 runs.
 
+## Testing
+
+Run live in n8n on 29 December 2026 against a small test workflow. Five runs were green and two of them saved nothing. The workflow found both, with 0 false alarms, and emailed the links in under 1 second.
+
 ## Limits
 
 Other free tools for this exist. This one is small and easy to read. It checks the latest 20 runs per workflow.

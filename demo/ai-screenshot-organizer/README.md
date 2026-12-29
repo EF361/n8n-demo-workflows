@@ -14,7 +14,8 @@ Where people described it:
 
 ```mermaid
 flowchart LR
-    A["New screenshot"] --> B["Download"]
+    A["Every 5 minutes"] --> G["Find new screenshots"]
+    G --> B["Download"]
     B["Download"] --> C["AI reads it"]
     C["AI reads it"] --> D["Plan name"]
     D["Plan name"] --> E["Rename"]
@@ -26,12 +27,16 @@ flowchart LR
 Import `workflow.json`, then:
 
 1. Make 5 Drive folders: Inbox, Work, Receipt, Chat, Other
-2. Select the Inbox folder in **New Screenshot**
+2. Put the Inbox folder ID in **Find New Screenshots**
 3. Paste the other folder IDs in **Plan New Name**
 4. Connect Google Drive and OpenAI
 5. Activate the workflow
 
 Your screenshots are sent to OpenAI. Do not use it for private images.
+
+## Testing
+
+Run live in n8n on 29 December 2026 with 8 made-up screenshots (receipts, chats, work pages and others). All 8 got a clear name and went to the correct folder in 36 seconds. The run was started by hand, not by the 5 minute schedule.
 
 ## Limits
 

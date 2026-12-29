@@ -40,4 +40,15 @@ It checks for a keyword, so it does not judge the meaning of an answer.
 
 ## Testing
 
-The scoring and summary steps were run in n8n with four sample questions. The Google Sheets, chatbot and Gmail steps used sample data, so test them with your own accounts.
+Run live in n8n on 29 December 2026 with a small test chatbot for a made-up shop, a real Google Sheet and Gmail.
+
+1. First run with 20 questions: 18 passed.
+2. The prompt was then changed: one new fact added, and two mistakes planted on purpose (wrong opening hours, parking removed). These break 5 old answers.
+3. Second run: 5 of 5 broken answers found, 0 false alarms, 1 better answer found.
+
+| | By hand | With the workflow |
+|---|---|---|
+| Steps for 20 questions | 60 (ask, check, write down) | 1 click |
+| Time | not measured | 6.5 seconds |
+
+This is one small test. Your result depends on your chatbot and keywords.

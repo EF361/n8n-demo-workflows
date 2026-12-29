@@ -59,6 +59,14 @@
           "__rl": true,
           "mode": "name",
           "value": "Tests"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
         }
       }
     },

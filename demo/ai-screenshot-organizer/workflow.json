@@ -2,29 +2,49 @@
   "name": "AI Screenshot Organizer",
   "nodes": [
     {
-      "id": "833299bc-3739-4f3a-b86b-2e348fe2b6b1",
-      "name": "New Screenshot",
-      "type": "n8n-nodes-base.googleDriveTrigger",
-      "typeVersion": 1,
+      "id": "058f523a-dec4-4e70-92f7-cfe040c16ef4",
+      "name": "Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
       "position": [
         0,
         300
       ],
       "parameters": {
-        "pollTimes": {
-          "item": [
+        "rule": {
+          "interval": [
             {
-              "mode": "everyMinute"
+              "field": "minutes",
+              "minutesInterval": 5
             }
           ]
+        }
+      }
+    },
+    {
+      "id": "ca9a9eb4-b6b6-4a50-87d7-06518e63e7d3",
+      "name": "Find New Screenshots",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        280,
+        300
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "name",
+        "queryString": "",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "YOUR_INBOX_FOLDER_ID"
+          },
+          "whatToSearch": "files"
         },
-        "triggerOn": "specificFolder",
-        "folderToWatch": {
-          "__rl": true,
-          "mode": "id",
-          "value": "YOUR_INBOX_FOLDER_ID"
-        },
-        "event": "fileCreated"
+        "options": {}
       }
     },
     {
@@ -33,7 +53,7 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        280,
+        500,
         300
       ],
       "parameters": {
@@ -52,7 +72,7 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        500,
+        720,
         300
       ],
       "parameters": {
@@ -75,12 +95,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
+        940,
         300
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Paste your Drive folder IDs here.\nconst folders = { work: 'WORK_FOLDER_ID', receipt: 'RECEIPT_FOLDER_ID', chat: 'CHAT_FOLDER_ID', other: 'OTHER_FOLDER_ID' };\nconst find = v => typeof v === 'string' ? (v.includes('\"name\"') ? v : null) : v && typeof v === 'object' ? Object.values(v).map(find).find(Boolean) : null;\nconst text = find($json) || '{}';\nlet ai = {};\ntry { ai = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {}\nconst file = $('New Screenshot').item.json;\nconst clean = String(ai.name || 'screenshot').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60);\nconst category = folders[ai.category] ? ai.category : 'other';\nconst ext = file.name.includes('.') ? file.name.split('.').pop() : 'png';\nreturn { json: { fileId: file.id, newName: $now.toFormat('yyyy-MM-dd') + '_' + clean + '.' + ext, folderId: folders[category] } };"
+        "jsCode": "// Paste your Drive folder IDs here.\nconst folders = { work: 'WORK_FOLDER_ID', receipt: 'RECEIPT_FOLDER_ID', chat: 'CHAT_FOLDER_ID', other: 'OTHER_FOLDER_ID' };\nconst find = v => typeof v === 'string' ? (v.includes('\"name\"') ? v : null) : v && typeof v === 'object' ? Object.values(v).map(find).find(Boolean) : null;\nconst text = find($json) || '{}';\nlet ai = {};\ntry { ai = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {}\nconst file = $('Find New Screenshots').item.json;\nconst clean = String(ai.name || 'screenshot').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60);\nconst category = folders[ai.category] ? ai.category : 'other';\nconst ext = file.name.includes('.') ? file.name.split('.').pop() : 'png';\nreturn { json: { fileId: file.id, newName: $now.toFormat('yyyy-MM-dd') + '_' + clean + '.' + ext, folderId: folders[category] } };"
       }
     },
     {
@@ -89,7 +109,7 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        1000,
+        1220,
         300
       ],
       "parameters": {
@@ -109,7 +129,7 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        1220,
+        1440,
         300
       ],
       "parameters": {
@@ -137,7 +157,7 @@
       "type": "n8n-nodes-base.timeSaved",
       "typeVersion": 1,
       "position": [
-        1440,
+        1660,
         300
       ],
       "parameters": {
@@ -155,7 +175,7 @@
         -200
       ],
       "parameters": {
-        "content": "## AI Screenshot Organizer\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** screenshots pile up with names you cannot search.\n**This workflow** reads each new screenshot, gives it a clear name and moves it to the right folder.\n\n### Setup\n1. Make 5 Drive folders: Inbox, Work, Receipt, Chat, Other\n2. Select the Inbox folder in **New Screenshot**\n3. Paste the other folder IDs in **Plan New Name**\n4. Connect Google Drive and OpenAI\n5. Activate the workflow\n\nYour screenshots are sent to OpenAI. Do not use it for private images.",
+        "content": "## AI Screenshot Organizer\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** screenshots pile up with names you cannot search.\n**This workflow** reads each new screenshot, gives it a clear name and moves it to the right folder.\n\n### Setup\n1. Make 5 Drive folders: Inbox, Work, Receipt, Chat, Other\n2. Put the Inbox folder ID in **Find New Screenshots**\n3. Paste the other folder IDs in **Plan New Name**\n4. Connect Google Drive and OpenAI\n5. Activate the workflow\n\nYour screenshots are sent to OpenAI. Do not use it for private images.",
         "color": 4,
         "width": 640,
         "height": 420
@@ -173,7 +193,7 @@
       "parameters": {
         "content": "### 1. Read the image",
         "color": 7,
-        "width": 640,
+        "width": 860,
         "height": 220
       }
     },
@@ -183,7 +203,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        920,
+        1140,
         240
       ],
       "parameters": {
@@ -195,17 +215,6 @@
     }
   ],
   "connections": {
-    "New Screenshot": {
-      "main": [
-        [
-          {
-            "node": "Download Image",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Download Image": {
       "main": [
         [
@@ -255,6 +264,28 @@
         [
           {
             "node": "Track Time Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Find New Screenshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find New Screenshots": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
             "type": "main",
             "index": 0
           }
