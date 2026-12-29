@@ -1,0 +1,335 @@
+{
+  "name": "Chatbot Regression Tester",
+  "nodes": [
+    {
+      "id": "44b0d603-848d-451e-aac6-4d96f53df49d",
+      "name": "Run Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fa5ecd3e-6fd0-4149-adf0-ed983d8e0021",
+      "name": "Your Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a",
+              "name": "botUrl",
+              "value": "https://your-chatbot.example.com/chat",
+              "type": "string"
+            },
+            {
+              "id": "b",
+              "name": "email",
+              "value": "you@example.com",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "70c83520-f048-485d-8560-6bd024a91275",
+      "name": "Read Test Questions",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Google Sheet ID__>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tests"
+        }
+      }
+    },
+    {
+      "id": "b1e6ed84-cb2e-4d8c-8550-e4d6d0bcaf38",
+      "name": "Ask Chatbot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $(\"Your Settings\").first().json.botUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ question: $json.Question }) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "ad2b99e5-e1f9-4a3c-9adf-2be252f4c3c6",
+      "name": "Score Answers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const tests = $('Read Test Questions').all();\nreturn $input.all().map((item, i) => {\n  const t = tests[i].json;\n  const answer = String(item.json.answer ?? item.json.output ?? '');\n  const expected = String(t['Expected Keyword'] ?? '').toLowerCase();\n  const result = answer && answer.toLowerCase().includes(expected) ? 'PASS' : 'FAIL';\n  const before = t.Result;\n  const change = !before ? 'New' : before === result ? 'Same' : result === 'PASS' ? 'Better' : 'Worse';\n  return { json: { row_number: t.row_number, Question: t.Question, Answer: answer, Result: result, Change: change, 'Tested At': new Date().toISOString() }, pairedItem: { item: i } };\n});"
+      }
+    },
+    {
+      "id": "3c1a2d0e-3596-4261-876e-821e022dbd1f",
+      "name": "Save Results",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1160,
+        300
+      ],
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Google Sheet ID__>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tests"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": []
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt"
+        }
+      }
+    },
+    {
+      "id": "f5d04d87-cc51-4a5d-b2ca-a0013c3223e3",
+      "name": "Track Time Saved",
+      "type": "n8n-nodes-base.timeSaved",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        300
+      ],
+      "parameters": {
+        "mode": "perItem",
+        "minutesSaved": 2
+      }
+    },
+    {
+      "id": "aa87da54-ae1c-41d1-b4dc-30d817fbe7cf",
+      "name": "Build Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $('Score Answers').all().map(i => i.json);\nconst count = (k, v) => rows.filter(r => r[k] === v).length;\nconst worse = rows.filter(r => r.Change === 'Worse').map(r => '- ' + r.Question).join('\\n');\nconst text = 'Passed: ' + count('Result', 'PASS') + ' of ' + rows.length + '\\nBetter: ' + count('Change', 'Better') + '\\nWorse: ' + count('Change', 'Worse') + (worse ? '\\n\\nCheck these:\\n' + worse : '');\nreturn [{ json: { text } }];"
+      }
+    },
+    {
+      "id": "92894849-ed61-41d0-a8da-271787586e5c",
+      "name": "Email Summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1880,
+        300
+      ],
+      "parameters": {
+        "sendTo": "={{ $(\"Your Settings\").first().json.email }}",
+        "subject": "Chatbot test result",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "75d73406-b614-46b4-bc20-9641b8b32aa2",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ],
+      "parameters": {
+        "content": "## Chatbot Regression Tester\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** after you change a prompt or a document, old answers can break without you noticing.\n**This workflow** asks the same questions again and shows which answers got better or worse.\n\n### Setup\n1. Google Sheet, tab `Tests`, headers: `Question`, `Expected Keyword`, `Answer`, `Result`, `Change`, `Tested At`\n2. Put your sheet ID in both Sheets nodes\n3. Set your chatbot URL and email in **Your Settings**. The bot receives `question` and returns `answer`\n4. Connect Google Sheets and Gmail\n5. Press **Execute workflow** after every change",
+        "color": 4,
+        "width": 640,
+        "height": 420
+      }
+    },
+    {
+      "id": "7ffb2b12-f770-460a-95a2-242898c4fdc1",
+      "name": "Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "parameters": {
+        "content": "### 1. Load questions",
+        "color": 7,
+        "width": 200,
+        "height": 220
+      }
+    },
+    {
+      "id": "31877f27-93ab-4019-b78f-e618050585eb",
+      "name": "Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        240
+      ],
+      "parameters": {
+        "content": "### 2. Ask, score and save",
+        "color": 5,
+        "width": 640,
+        "height": 220
+      }
+    },
+    {
+      "id": "9f645f4f-4f2c-4d32-a4f9-32f930864982",
+      "name": "Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        240
+      ],
+      "parameters": {
+        "content": "### 3. Report",
+        "color": 6,
+        "width": 640,
+        "height": 220
+      }
+    }
+  ],
+  "connections": {
+    "Run Test": {
+      "main": [
+        [
+          {
+            "node": "Your Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Test Questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Test Questions": {
+      "main": [
+        [
+          {
+            "node": "Ask Chatbot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Chatbot": {
+      "main": [
+        [
+          {
+            "node": "Score Answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Answers": {
+      "main": [
+        [
+          {
+            "node": "Save Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Results": {
+      "main": [
+        [
+          {
+            "node": "Track Time Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Time Saved": {
+      "main": [
+        [
+          {
+            "node": "Build Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Summary": {
+      "main": [
+        [
+          {
+            "node": "Email Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  }
+}

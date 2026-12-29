@@ -1,0 +1,290 @@
+{
+  "name": "Silent Failure Monitor",
+  "nodes": [
+    {
+      "id": "93d7d0e5-71dc-4a86-9d26-9b40fead81c0",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9b7ed41a-97bb-466c-a3b1-2a90f4bd9303",
+      "name": "Watch List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Add each workflow to watch: its ID and the node that must output data.\nconst n8nUrl = 'https://your-n8n.example.com';\nreturn [\n  { json: { n8nUrl, workflowId: 'YOUR_WORKFLOW_ID', node: 'Save Records' } }\n];"
+      }
+    },
+    {
+      "id": "ae5c65c7-8b18-4e0e-9c36-63af250e47f4",
+      "name": "Get Successful Runs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $json.n8nUrl }}/api/v1/executions?workflowId={{ $json.workflowId }}&status=success&includeData=true&limit=20",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "n8nApi"
+      }
+    },
+    {
+      "id": "2a04740e-a458-4305-b04b-addfa2f66f98",
+      "name": "Count Saved Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const watched = $('Watch List').all();\nconst since = Date.now() - 60 * 60 * 1000;\nconst out = [];\n$input.all().forEach((item, i) => {\n  const w = watched[i].json;\n  for (const run of item.json.data || []) {\n    if (new Date(run.stoppedAt).getTime() < since) continue;\n    const steps = run.data?.resultData?.runData?.[w.node] || [];\n    const records = steps.reduce((sum, s) => sum + (s.data?.main?.[0] || []).filter(x => Object.keys(x.json || {}).length).length, 0);\n    out.push({ json: { records, node: w.node, link: w.n8nUrl + '/workflow/' + w.workflowId + '/executions/' + run.id }, pairedItem: { item: i } });\n  }\n});\nreturn out;"
+      }
+    },
+    {
+      "id": "0b330d6b-67d4-4f65-8d79-4ed6ea1334a9",
+      "name": "Track Time Saved",
+      "type": "n8n-nodes-base.timeSaved",
+      "typeVersion": 1,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "mode": "perItem",
+        "minutesSaved": 1
+      }
+    },
+    {
+      "id": "0dfe8c43-ba0c-481e-ad0b-0bbf6a6c9801",
+      "name": "Only Empty Runs",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "z",
+              "leftValue": "={{ $json.records }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "39a778ed-3f8e-4438-b30a-6dc9ea5aeb10",
+      "name": "Build Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const lines = $input.all().map(i => '- No data at \"' + i.json.node + '\": ' + i.json.link);\nreturn [{ json: { text: 'These runs were green but saved nothing:\\n\\n' + lines.join('\\n') } }];"
+      }
+    },
+    {
+      "id": "eaa3c7cd-437d-4067-9974-ff8dc5d08b28",
+      "name": "Email Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1660,
+        300
+      ],
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "=Silent failure: check your workflows",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "f37ee07b-2bb8-4cfa-850e-f57b98032516",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ],
+      "parameters": {
+        "content": "## Silent Failure Monitor\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** a workflow shows green, but it saved nothing. You notice days later.\n**This workflow** checks the last hour of successful runs and emails you the empty ones.\n\n### Setup\n1. Create an n8n API key and add it as an **n8n API** credential in **Get Successful Runs**\n2. In **Watch List**, set your n8n address, workflow IDs and the node that must output data\n3. Set your email in **Email Alert** and connect Gmail\n4. Activate the workflow\n\nThe watched workflow must save its successful executions. It reads the latest 20 runs.",
+        "color": 4,
+        "width": 640,
+        "height": 420
+      }
+    },
+    {
+      "id": "534a91c4-7da3-4732-bf05-ee93403dccea",
+      "name": "Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        240
+      ],
+      "parameters": {
+        "content": "### 1. Choose what to watch",
+        "color": 7,
+        "width": 200,
+        "height": 220
+      }
+    },
+    {
+      "id": "927bacf2-79f6-4933-89f2-133fcee8063c",
+      "name": "Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "parameters": {
+        "content": "### 2. Check recent runs",
+        "color": 5,
+        "width": 640,
+        "height": 220
+      }
+    },
+    {
+      "id": "b1b45016-9c89-4c2f-b667-f16943bcffa0",
+      "name": "Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        240
+      ],
+      "parameters": {
+        "content": "### 3. Alert",
+        "color": 6,
+        "width": 640,
+        "height": 220
+      }
+    }
+  ],
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Watch List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watch List": {
+      "main": [
+        [
+          {
+            "node": "Get Successful Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Successful Runs": {
+      "main": [
+        [
+          {
+            "node": "Count Saved Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Saved Records": {
+      "main": [
+        [
+          {
+            "node": "Track Time Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Time Saved": {
+      "main": [
+        [
+          {
+            "node": "Only Empty Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Empty Runs": {
+      "main": [
+        [
+          {
+            "node": "Build Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert": {
+      "main": [
+        [
+          {
+            "node": "Email Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  }
+}
