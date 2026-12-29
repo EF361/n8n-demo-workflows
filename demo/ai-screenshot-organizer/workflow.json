@@ -22,7 +22,7 @@
         "folderToWatch": {
           "__rl": true,
           "mode": "id",
-          "value": "<__PLACEHOLDER_VALUE__Inbox folder ID__>"
+          "value": "YOUR_INBOX_FOLDER_ID"
         },
         "event": "fileCreated"
       }

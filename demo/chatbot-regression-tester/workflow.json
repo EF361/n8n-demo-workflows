@@ -7,8 +7,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        0,
-        300
+        60,
+        80
       ],
       "parameters": {}
     },
@@ -18,8 +18,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        220,
-        300
+        300,
+        80
       ],
       "parameters": {
         "assignments": {
@@ -46,14 +46,14 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        500,
-        300
+        540,
+        80
       ],
       "parameters": {
         "documentId": {
           "__rl": true,
           "mode": "id",
-          "value": "<__PLACEHOLDER_VALUE__Google Sheet ID__>"
+          "value": "YOUR_GOOGLE_SHEET_ID"
         },
         "sheetName": {
           "__rl": true,
@@ -68,8 +68,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
-        300
+        60,
+        360
       ],
       "parameters": {
         "method": "POST",
@@ -86,8 +86,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        940,
-        300
+        300,
+        360
       ],
       "parameters": {
         "jsCode": "const tests = $('Read Test Questions').all();\nreturn $input.all().map((item, i) => {\n  const t = tests[i].json;\n  const answer = String(item.json.answer ?? item.json.output ?? '');\n  const expected = String(t['Expected Keyword'] ?? '').toLowerCase();\n  const result = answer && answer.toLowerCase().includes(expected) ? 'PASS' : 'FAIL';\n  const before = t.Result;\n  const change = !before ? 'New' : before === result ? 'Same' : result === 'PASS' ? 'Better' : 'Worse';\n  return { json: { row_number: t.row_number, Question: t.Question, Answer: answer, Result: result, Change: change, 'Tested At': new Date().toISOString() }, pairedItem: { item: i } };\n});"
@@ -99,15 +99,15 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        1160,
-        300
+        540,
+        360
       ],
       "parameters": {
         "operation": "update",
         "documentId": {
           "__rl": true,
           "mode": "id",
-          "value": "<__PLACEHOLDER_VALUE__Google Sheet ID__>"
+          "value": "YOUR_GOOGLE_SHEET_ID"
         },
         "sheetName": {
           "__rl": true,
@@ -133,8 +133,8 @@
       "type": "n8n-nodes-base.timeSaved",
       "typeVersion": 1,
       "position": [
-        1440,
-        300
+        60,
+        640
       ],
       "parameters": {
         "mode": "perItem",
@@ -147,8 +147,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1660,
-        300
+        300,
+        640
       ],
       "parameters": {
         "jsCode": "const rows = $('Score Answers').all().map(i => i.json);\nconst count = (k, v) => rows.filter(r => r[k] === v).length;\nconst worse = rows.filter(r => r.Change === 'Worse').map(r => '- ' + r.Question).join('\\n');\nconst text = 'Passed: ' + count('Result', 'PASS') + ' of ' + rows.length + '\\nBetter: ' + count('Change', 'Better') + '\\nWorse: ' + count('Change', 'Worse') + (worse ? '\\n\\nCheck these:\\n' + worse : '');\nreturn [{ json: { text } }];"
@@ -160,8 +160,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1880,
-        300
+        540,
+        640
       ],
       "parameters": {
         "sendTo": "={{ $(\"Your Settings\").first().json.email }}",
@@ -179,14 +179,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -40,
-        -200
+        -520,
+        10
       ],
       "parameters": {
-        "content": "## Chatbot Regression Tester\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** after you change a prompt or a document, old answers can break without you noticing.\n**This workflow** asks the same questions again and shows which answers got better or worse.\n\n### Setup\n1. Google Sheet, tab `Tests`, headers: `Question`, `Expected Keyword`, `Answer`, `Result`, `Change`, `Tested At`\n2. Put your sheet ID in both Sheets nodes\n3. Set your chatbot URL and email in **Your Settings**. The bot receives `question` and returns `answer`\n4. Connect Google Sheets and Gmail\n5. Press **Execute workflow** after every change",
+        "content": "## Chatbot Regression Tester\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** after you change a prompt or a document, old answers can break without you noticing.\n**This workflow** asks the same questions again and shows which answers got better or worse.\n\n### Setup\n1. Google Sheet, tab `Tests`, headers: `Question`, `Expected Keyword`, `Answer`, `Result`, `Change`, `Tested At`\n2. Put your sheet ID in both Sheets nodes\n3. Set your chatbot URL and email in **Your Settings**. The bot receives `question` and returns `answer`\n4. Connect Google Sheets and Gmail\n5. Press **Execute workflow** after every change\n\n### Example result (sample data)\n- Passed: 3 of 4\n- Better: 1\n- Worse: 1\n- Check this: How do I get a refund?\n\n### Good to know\nIt checks for a keyword. It does not judge the meaning of an answer.",
         "color": 4,
-        "width": 640,
-        "height": 420
+        "width": 480,
+        "height": 800
       }
     },
     {
@@ -195,14 +195,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        440,
-        240
+        0,
+        10
       ],
       "parameters": {
-        "content": "### 1. Load questions",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;1. Load questions",
         "color": 7,
-        "width": 200,
-        "height": 220
+        "width": 700,
+        "height": 240
       }
     },
     {
@@ -211,14 +211,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        660,
-        240
+        0,
+        290
       ],
       "parameters": {
-        "content": "### 2. Ask, score and save",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;2. Ask, score and save",
         "color": 5,
-        "width": 640,
-        "height": 220
+        "width": 700,
+        "height": 240
       }
     },
     {
@@ -227,14 +227,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1380,
-        240
+        0,
+        570
       ],
       "parameters": {
-        "content": "### 3. Report",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;3. Report",
         "color": 6,
-        "width": 640,
-        "height": 220
+        "width": 700,
+        "height": 240
       }
     }
   ],
