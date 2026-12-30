@@ -2,6 +2,8 @@
 
 Emails you the runs that were successful but saved no data.
 
+![Silent Failure Monitor in n8n](workflow.png)
+
 ## Problem
 
 A workflow shows green, but it wrote nothing. You notice days later.

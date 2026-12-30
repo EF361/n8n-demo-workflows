@@ -7,8 +7,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        300
+        60,
+        80
       ],
       "parameters": {
         "rule": {
@@ -26,8 +26,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        280,
-        300
+        300,
+        80
       ],
       "parameters": {
         "jsCode": "// Add each workflow to watch: its ID and the node that must output data.\nconst n8nUrl = 'https://your-n8n.example.com';\nreturn [\n  { json: { n8nUrl, workflowId: 'YOUR_WORKFLOW_ID', node: 'Save Records' } }\n];"
@@ -39,8 +39,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        500,
-        300
+        60,
+        360
       ],
       "parameters": {
         "url": "={{ $json.n8nUrl }}/api/v1/executions?workflowId={{ $json.workflowId }}&status=success&includeData=true&limit=20",
@@ -54,8 +54,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
-        300
+        300,
+        360
       ],
       "parameters": {
         "jsCode": "const watched = $('Watch List').all();\nconst since = Date.now() - 60 * 60 * 1000;\nconst out = [];\n$input.all().forEach((item, i) => {\n  const w = watched[i].json;\n  for (const run of item.json.data || []) {\n    if (new Date(run.stoppedAt).getTime() < since) continue;\n    const steps = run.data?.resultData?.runData?.[w.node] || [];\n    const records = steps.reduce((sum, s) => sum + (s.data?.main?.[0] || []).filter(x => Object.keys(x.json || {}).length).length, 0);\n    out.push({ json: { records, node: w.node, link: w.n8nUrl + '/workflow/' + w.workflowId + '/executions/' + run.id }, pairedItem: { item: i } });\n  }\n});\nreturn out;"
@@ -67,8 +67,8 @@
       "type": "n8n-nodes-base.timeSaved",
       "typeVersion": 1,
       "position": [
-        940,
-        300
+        540,
+        360
       ],
       "parameters": {
         "mode": "perItem",
@@ -81,8 +81,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        1220,
-        300
+        60,
+        640
       ],
       "parameters": {
         "conditions": {
@@ -113,8 +113,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
-        300
+        300,
+        640
       ],
       "parameters": {
         "jsCode": "const lines = $input.all().map(i => '- No data at \"' + i.json.node + '\": ' + i.json.link);\nreturn [{ json: { text: 'These runs were green but saved nothing:\\n\\n' + lines.join('\\n') } }];"
@@ -126,8 +126,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1660,
-        300
+        540,
+        640
       ],
       "parameters": {
         "sendTo": "you@example.com",
@@ -145,14 +145,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -40,
-        -200
+        -520,
+        10
       ],
       "parameters": {
         "content": "## Silent Failure Monitor\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** a workflow shows green, but it saved nothing. You notice days later.\n**This workflow** checks the last hour of successful runs and emails you the empty ones.\n\n### Setup\n1. Create an n8n API key and add it as an **n8n API** credential in **Get Successful Runs**\n2. In **Watch List**, set your n8n address, workflow IDs and the node that must output data\n3. Set your email in **Email Alert** and connect Gmail\n4. Activate the workflow\n\nThe watched workflow must save its successful executions. It reads the latest 20 runs.",
         "color": 4,
-        "width": 640,
-        "height": 420
+        "width": 480,
+        "height": 800
       }
     },
     {
@@ -161,14 +161,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        220,
-        240
+        0,
+        10
       ],
       "parameters": {
-        "content": "### 1. Choose what to watch",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;1. Choose what to watch",
         "color": 7,
-        "width": 200,
-        "height": 220
+        "width": 700,
+        "height": 240
       }
     },
     {
@@ -177,14 +177,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        440,
-        240
+        0,
+        290
       ],
       "parameters": {
-        "content": "### 2. Check recent runs",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;2. Check recent runs",
         "color": 5,
-        "width": 640,
-        "height": 220
+        "width": 700,
+        "height": 240
       }
     },
     {
@@ -193,14 +193,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1160,
-        240
+        0,
+        570
       ],
       "parameters": {
-        "content": "### 3. Alert",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;3. Alert",
         "color": 6,
-        "width": 640,
-        "height": 220
+        "width": 700,
+        "height": 240
       }
     }
   ],

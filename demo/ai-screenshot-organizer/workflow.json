@@ -7,8 +7,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        300
+        60,
+        80
       ],
       "parameters": {
         "rule": {
@@ -27,8 +27,8 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        280,
-        300
+        300,
+        80
       ],
       "parameters": {
         "resource": "fileFolder",
@@ -53,8 +53,8 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        500,
-        300
+        540,
+        80
       ],
       "parameters": {
         "operation": "download",
@@ -72,8 +72,8 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        720,
-        300
+        60,
+        360
       ],
       "parameters": {
         "resource": "image",
@@ -95,8 +95,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        940,
-        300
+        300,
+        360
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
@@ -109,8 +109,8 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        1220,
-        300
+        60,
+        640
       ],
       "parameters": {
         "operation": "update",
@@ -129,8 +129,8 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        1440,
-        300
+        300,
+        640
       ],
       "parameters": {
         "operation": "move",
@@ -157,8 +157,8 @@
       "type": "n8n-nodes-base.timeSaved",
       "typeVersion": 1,
       "position": [
-        1660,
-        300
+        540,
+        640
       ],
       "parameters": {
         "mode": "perItem",
@@ -171,14 +171,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -40,
-        -200
+        -520,
+        10
       ],
       "parameters": {
         "content": "## AI Screenshot Organizer\nCreated by **Jiro** (github.com/EF361)\n\n**Problem:** screenshots pile up with names you cannot search.\n**This workflow** reads each new screenshot, gives it a clear name and moves it to the right folder.\n\n### Setup\n1. Make 5 Drive folders: Inbox, Work, Receipt, Chat, Other\n2. Put the Inbox folder ID in **Find New Screenshots**\n3. Paste the other folder IDs in **Plan New Name**\n4. Connect Google Drive and OpenAI\n5. Activate the workflow\n\nYour screenshots are sent to OpenAI. Do not use it for private images.",
         "color": 4,
-        "width": 640,
-        "height": 420
+        "width": 480,
+        "height": 800
       }
     },
     {
@@ -187,14 +187,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        220,
-        240
+        0,
+        10
       ],
       "parameters": {
-        "content": "### 1. Read the image",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;1. Find new screenshots",
         "color": 7,
-        "width": 860,
-        "height": 220
+        "width": 700,
+        "height": 240
       }
     },
     {
@@ -203,14 +203,30 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1140,
-        240
+        0,
+        290
       ],
       "parameters": {
-        "content": "### 2. Name and file it",
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;2. Read and name",
         "color": 5,
-        "width": 640,
-        "height": 220
+        "width": 700,
+        "height": 240
+      }
+    },
+    {
+      "id": "4a552e8c-7345-4650-8abf-f4dba726a33a",
+      "name": "Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        570
+      ],
+      "parameters": {
+        "content": "### &nbsp;&nbsp;&nbsp;&nbsp;3. Rename and file",
+        "color": 6,
+        "width": 700,
+        "height": 240
       }
     }
   ],

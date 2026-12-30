@@ -2,6 +2,8 @@
 
 Reads each new screenshot, gives it a clear name and moves it to the right folder.
 
+![AI Screenshot Organizer in n8n](workflow.png)
+
 ## Problem
 
 Screenshots pile up with names you cannot search.
@@ -36,7 +38,7 @@ Your screenshots are sent to OpenAI. Do not use it for private images.
 
 ## Testing
 
-Run live in n8n on 29 December 2026 with 8 made-up screenshots (receipts, chats, work pages and others). All 8 got a clear name and went to the correct folder in 36 seconds. The run was started by hand, not by the 5 minute schedule.
+Run live in n8n on 29 December 2026 with 8 made-up screenshots (receipts, chats, work pages and others). All 8 got a clear name and went to the correct folder in 36 seconds. That run was started by hand. The 5 minute schedule was tested on 30 December 2026 with one more screenshot, and it was named and filed without a click.
 
 ## Limits
 
